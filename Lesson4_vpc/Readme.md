@@ -1,7 +1,7 @@
 VPC Homework
 
 
-NETWORK ARCHITECTURE — Cassiem
+NETWORK ARCHITECTURE — Cassiem Davids
 Designed for region: us-east-1
 Availability Zones:  us-east-1a, us-east-1b, us-east-1c
 
