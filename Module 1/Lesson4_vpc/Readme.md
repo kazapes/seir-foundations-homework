@@ -1,7 +1,7 @@
-VPC Homework
+# VPC Homework
 
 
-NETWORK ARCHITECTURE — Cassiem Davids
+## 4. Network Architecture — Cassiem Davids
 Designed for region: us-east-1
 Availability Zones:  us-east-1a, us-east-1b, us-east-1c
 
@@ -34,11 +34,13 @@ WHY I DESIGNED IT THIS WAY
 3. AWS reserves 5 addresses in every subnet (.0 network, .1 VPC router, .2 DNS, .3 future use, .255 broadcast), leaving 251 usable addresses, .4 through .254.
 4. The third octet tells you the tier: a single digit (1, 2) is public, the teens (11, 12) are the private app tier, and the twenties (21, 22) are the private data tier.
 5. The last digit of the third octet tells you the AZ (1 = us-east-1a, 2 = us-east-1b), so 10.175.12.40 is an app server in us-east-1b
- 
 
- # SUBNETTING PRACTICE — Cassiem M. Davids
+---
 
-## Q1: Convert 21 and 23 to binary.
+## 5. Subnetting Practice — Cassiem M. Davids
+
+
+### Q1: Convert 21 and 23 to binary.
 
 **Answer:**
 
@@ -58,7 +60,7 @@ Bit weights: 128 64 32 16 8 4 2 1
 23 = 16 + 4 + 2 + 1 = 23
 ```
 
-## Q2: Identify the tier and AZ for 10.20.12.50.
+### Q2: Identify the tier and AZ for 10.20.12.50.
 
 **Answer:**
 
@@ -81,7 +83,7 @@ Last address = 10.20.12.255
 The tier and AZ depend on the subnet configuration.
 ```
 
-## Q3: Calculate the mask, total addresses and AWS assignable addresses for /26.
+### Q3: Calculate the mask, total addresses and AWS assignable addresses for /26.
 
 **Answer:**
 
@@ -107,7 +109,7 @@ Total addresses = 2^6 = 64
 AWS assignable addresses = 64 - 5 = 59
 ```
 
-## Q4: Does 10.20.13.0/24 overlap 10.20.0.0/20?
+### Q4: Does 10.20.13.0/24 overlap 10.20.0.0/20?
 
 **Answer:**
 
@@ -133,7 +135,7 @@ Last address = 10.20.13.255
 10.20.0.0/20. Therefore, they overlap.
 ```
 
-## Q5: Is 172.31.255.254 RFC 1918? What about 172.32.0.1?
+### Q5: Is 172.31.255.254 RFC 1918? What about 172.32.0.1?
 
 **Answer:**
 
@@ -158,7 +160,7 @@ Last address = 172.31.255.255
 172.32.0.1 is outside the private range.
 ```
 
-## Q6: Why can an EC2 instance in a public subnet connect to a private Aurora instance without a NAT gateway?
+### Q6: Why can an EC2 instance in a public subnet connect to a private Aurora instance without a NAT gateway?
 
 **Answer:**
 
@@ -187,7 +189,7 @@ must allow the database traffic.
 Therefore, a NAT gateway is not required.
 ```
 
-## Q7: Divide 10.20.50.0/24 into four /26 networks.
+### Q7: Divide 10.20.50.0/24 into four /26 networks.
 
 **Answer:**
 
@@ -235,7 +237,7 @@ Verification:
 4 x 64 = 256 total addresses.
 ```
 
-## Q8: Convert 192 to binary.
+### Q8: Convert 192 to binary.
 
 **Answer:**
 
@@ -257,7 +259,7 @@ Bits:          1  1  0  0 0 0 0 0
 Binary = 11000000
 ```
 
-## Q9: Convert 00101101 to decimal.
+### Q9: Convert 00101101 to decimal.
 
 **Answer:**
 
@@ -283,7 +285,7 @@ Bits:          0  0  1  0 1 1 0 1
 32 + 8 + 4 + 1 = 45
 ```
 
-## Q10: How many total addresses are in a /28? How many can you actually use in an AWS subnet that size?
+### Q10: How many total addresses are in a /28? How many can you actually use in an AWS subnet that size?
 
 **Answer:**
 
@@ -306,7 +308,7 @@ AWS reserves 5 addresses.
 AWS usable addresses = 16 - 5 = 11
 ```
 
-## Q11: The Class A private range is 10.0.0.0/8. What are its first and last addresses? Is 10.255.255.254 a private address? Is 11.0.0.1? Why or why not?
+### Q11: The Class A private range is 10.0.0.0/8. What are its first and last addresses? Is 10.255.255.254 a private address? Is 11.0.0.1? Why or why not?
 
 **Answer:**
 
@@ -343,7 +345,7 @@ because its first octet is 10.
 because its first octet is 11.
 ```
 
-## Q12: Write the /20 subnet mask in dotted decimal. Show the mask in binary first.
+### Q12: Write the /20 subnet mask in dotted decimal. Show the mask in binary first.
 
 **Answer:**
 
@@ -381,7 +383,7 @@ Total = 0
 Subnet mask = 255.255.240.0
 ```
 
-## Q13: An instance has the address 10.20.37.200/22. What is the network address of its subnet, the last address, and the AWS usable range? How many AWS usable addresses is that?
+### Q13: An instance has the address 10.20.37.200/22. What is the network address of its subnet, the last address, and the AWS usable range? How many AWS usable addresses is that?
 
 **Answer:**
 
@@ -425,7 +427,7 @@ First usable address = 10.20.36.4
 Last usable address = 10.20.39.254
 ```
 
-## Q14: Your VPC is 10.84.0.0/16. Which of these could be a subnet in it: a) 10.84.4.0/22, b) 10.84.6.0/23, c) 10.84.5.0/23, d) 10.85.0.0/24? For each one that can't, say why. Then: do any of the valid ones overlap each other?
+### Q14: Your VPC is 10.84.0.0/16. Which of these could be a subnet in it: a) 10.84.4.0/22, b) 10.84.6.0/23, c) 10.84.5.0/23, d) 10.85.0.0/24? For each one that can't, say why. Then: do any of the valid ones overlap each other?
 
 **Answer:**
 
@@ -497,7 +499,7 @@ They cannot both exist as separate subnets
 in the same VPC.
 ```
 
-## Q15: A team needs a subnet with at least 500 usable addresses in AWS. What is the smallest subnet (largest prefix number) that works? Show why one size smaller doesn't.
+### Q15: A team needs a subnet with at least 500 usable addresses in AWS. What is the smallest subnet (largest prefix number) that works? Show why one size smaller doesn't.
 
 **Answer:**
 
@@ -540,7 +542,7 @@ Therefore, /23 is the smallest subnet
 that meets the requirement.
 ```
 
-## Q16: Split 10.84.10.0/24 into 8 equal subnets. What prefix do they use? List all eight.
+### Q16: Split 10.84.10.0/24 into 8 equal subnets. What prefix do they use? List all eight.
 
 **Answer:**
 
@@ -611,7 +613,7 @@ Verification:
 8 x 32 = 256 total addresses.
 ```
 
-## Q17: A subnet mask is 255.255.255.224. What is the prefix (/?)? How many total addresses, and how many AWS usable?
+### Q17: A subnet mask is 255.255.255.224. What is the prefix (/?)? How many total addresses, and how many AWS usable?
 
 **Answer:**
 
@@ -642,7 +644,7 @@ Total addresses = 2^5 = 32
 AWS usable addresses = 32 - 5 = 27
 ```
 
-## Q18: Design under constraints. Your VPC is 10.50.0.0/16. You need 3 public subnets with at least 200 usable addresses each, and 6 private subnets with at least 1,000 usable addresses each, spread across 3 AZs. Give a CIDR for all nine. None may overlap, and each must start on a valid boundary for its size. Explain how you chose the sizes and the starting addresses.
+### Q18: Design under constraints. Your VPC is 10.50.0.0/16. You need 3 public subnets with at least 200 usable addresses each, and 6 private subnets with at least 1,000 usable addresses each, spread across 3 AZs. Give a CIDR for all nine. None may overlap, and each must start on a valid boundary for its size. Explain how you chose the sizes and the starting addresses.
 
 **Answer:**
 
@@ -807,7 +809,7 @@ Each AZ contains one public subnet and
 two private subnets.
 ```
 
-## Q19: Which way does the packet go? A subnet's route table has three routes:
+### Q19: Which way does the packet go? A subnet's route table has three routes:
 
 **Answer:**
 
@@ -893,7 +895,7 @@ uses the longest prefix match.
 The /16 route is more specific than /0.
 ```
 
-## Q20: Don't collide with the office. Your company's on-premises network uses 10.0.0.0/12, and you're about to connect a new VPC to it over a VPN. Which of these VPC CIDRs are safe (no overlap): a) 10.20.0.0/16, b) 10.8.0.0/16, c) 10.15.0.0/16, d) 10.16.0.0/12? Prove every answer in binary, using the second octet.
+### Q20: Don't collide with the office. Your company's on-premises network uses 10.0.0.0/12, and you're about to connect a new VPC to it over a VPN. Which of these VPC CIDRs are safe (no overlap): a) 10.20.0.0/16, b) 10.8.0.0/16, c) 10.15.0.0/16, d) 10.16.0.0/12? Prove every answer in binary, using the second octet.
 
 **Answer:**
 
@@ -1013,4 +1015,34 @@ office network. However, A and D overlap
 with each other.
 ```
 
+---
 
+## 6. Required — Cisco Binary Game
+
+**Submission:** `screenshots/binary_game_high_score.jpg`
+
+**Game:** [Cisco Binary Game](https://learningcontent.cisco.com/games/binary/index.html)
+
+| Item | Result |
+| --- | --- |
+| High score | 5,550 |
+| Level | 3 |
+| Rank | 1 |
+| Computer clock and date visible | No |
+| Multiple attempts | Not verified |
+| Evidence status | Partial — screenshot with clock and date still required |
+
+### Screenshot
+
+![Cisco Binary Game high score of 5550, level 3](screenshots/binary_game_high_score.jpg)
+
+### Binary practice reference
+
+```text
+Bit weights: 128 64 32 16 8 4 2 1
+```
+
+Subnet mask octet values: `0, 128, 192, 224, 240, 248, 252, 254, 255`.
+
+The goal is to practice converting decimal numbers from 0 to 255 into binary. Play more than once and capture the game score with the computer clock and date visible in the same screenshot.
+ Need to complete.
