@@ -1045,3 +1045,4 @@ Bit weights: 128 64 32 16 8 4 2 1
 Subnet mask octet values: `0, 128, 192, 224, 240, 248, 252, 254, 255`.
 
 The goal is to practice converting decimal numbers from 0 to 255 into binary. Play more than once and capture the game score with the computer clock and date visible in the same screenshot.
+ Need to complete
