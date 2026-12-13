@@ -1,4 +1,229 @@
-# VPC Homework
+# Homework
+
+# 3. Required — Reading, videos, and practice
+# SEIR Foundations — Module 1, Lab 4
+## RFC 1918, Private IPv4 and Subnetting
+
+Required background for Cloud Network Automation Scripting. Read the original standard: [RFC 1918 — Address Allocation for Private Internets](https://www.rfc-editor.org/rfc/rfc1918.html), February 1996. This guide is an instructional explanation, not a replacement for the RFC.
+
+### Why private addresses exist
+
+IPv4 uses 32 bits, giving 2^32 possible addresses. RFC 1918 reserves three blocks for private networks. Organizations can reuse these addresses without obtaining globally unique allocations. They are not globally routable on the public Internet; private networks can route them internally and across coordinated private connections. Private addressing alone is not encryption, authentication or a firewall. NAT is one way private hosts can access public services, but RFC 1918 does not require NAT for internal communication.
+
+| CIDR | Inclusive range | Total addresses |
+|---|---|---:|
+| 10.0.0.0/8 | 10.0.0.0 – 10.255.255.255 | 16,777,216 |
+| 172.16.0.0/12 | 172.16.0.0 – 172.31.255.255 | 1,048,576 |
+| 192.168.0.0/16 | 192.168.0.0 – 192.168.255.255 | 65,536 |
+
+Not all 172.x addresses are private. 172.32.0.1 is outside RFC 1918. Other special-use ranges exist (loopback, link-local, shared address space); they are not RFC 1918 blocks.
+
+### Binary: no panic required
+
+An octet contains eight bits. Their weights from left to right are 128, 64, 32, 16, 8, 4, 2, 1. Add the weights of the bits set to 1.
+
+```text
+Weights: 128 64 32 16  8  4  2  1
+10:        0  0  0  0  1  0  1  0 = 8 + 2
+20:        0  0  0  1  0  1  0  0 = 16 + 4
+13:        0  0  0  0  1  1  0  1 = 8 + 4 + 1
+47:        0  0  1  0  1  1  1  1 = 32 + 8 + 4 + 2 + 1
+```
+
+10.20.13.47 = `00001010.00010100.00001101.00101111`.
+
+CIDR /24 means the first 24 bits are the network prefix, leaving 8 host bits. Its mask is `11111111.11111111.11111111.00000000` = 255.255.255.0. Bitwise AND of address and mask gives 10.20.13.0. Set all host bits to 1 for the last address, 10.20.13.255. AWS reserves that address even though VPC does not support broadcast.
+
+| Prefix | Mask | Total addresses | AWS assignable per ordinary subnet |
+|---|---|---:|---:|
+| /16 | 255.255.0.0 | 65,536 | 65,531 |
+| /20 | 255.255.240.0 | 4,096 | 4,091 |
+| /24 | 255.255.255.0 | 256 | 251 |
+| /26 | 255.255.255.192 | 64 | 59 |
+| /28 | 255.255.255.240 | 16 | 11 |
+
+Formula: total = 2^(32-prefix). AWS normally reserves five IPv4 addresses per subnet, not per VPC. In 10.20.13.0/24: .0 network, .1 router, .2 reserved for DNS, .3 future use, .255 last address. Assignable range .4–.254. The actual Amazon DNS resolver uses the primary VPC CIDR base plus two (and link-local 169.254.169.253); the .2 address is reserved in every subnet. Traditional subnetting often subtracts two, but AWS subtracts five. A /16 VPC can contain 256 nonoverlapping /24 blocks mathematically; service quotas and reserved addresses still apply.
+
+### Balerica addressing standard
+
+VPC: 10.20.0.0/16 (inside 10.0.0.0/8).
+
+| Tier | AZ A | AZ B | AZ C |
+|---|---|---|---|
+| Public | 10.20.1.0/24 | 10.20.2.0/24 | 10.20.3.0/24 |
+| Private 1 | 10.20.11.0/24 | 10.20.12.0/24 | 10.20.13.0/24 |
+| Private 2 | 10.20.21.0/24 | 10.20.22.0/24 | 10.20.23.0/24 |
+
+Nine subnets provide 2,259 normally assignable addresses before resources consume them. The third octet identifies tier and AZ. 10.20.13.47 is application tier C; 10.20.22.81 is database tier B. /24 is our teaching baseline, not a universal engineering rule: larger or smaller subnets should follow capacity planning. /20 boundaries in the third octet are multiples of 16; 10.20.0.0/20 covers third octets 0–15 and overlaps several of our /24s.
+
+### Private IP does not mean private subnet
+
+Both public and private AWS subnets can use RFC 1918 addresses. A public subnet has a direct route to an Internet Gateway. An EC2 instance additionally needs a public IPv4 address and permitted traffic to reach the Internet over IPv4. A private subnet lacks that direct route. It can still reach other VPC subnets via the local route, subject to security rules. NAT can provide outbound connectivity later without direct unsolicited inbound Internet access.
+
+For a packet to 10.20.22.81, the local 10.20.0.0/16 route is more specific than 0.0.0.0/0 and wins by longest-prefix matching. Aurora can therefore remain private while EC2 connects to it. A route is not permission: the database security group must allow the application traffic.
+
+### Avoid overlapping networks
+
+Two isolated VPCs may reuse the same CIDR, but connecting them via peering, VPN or Transit Gateway requires careful nonoverlapping address planning. 10.20.0.0/16 can still overlap a corporate network. Check existing allocations before connecting networks. Do not change or delete the default VPC for this exercise.
+
+### Practice before opening the AWS Console
+
+1. Convert 21 and 23 to binary.
+2. Identify the tier and AZ for 10.20.12.50.
+3. Calculate the mask, total addresses and AWS assignable addresses for /26.
+4. Does 10.20.13.0/24 overlap 10.20.0.0/20?
+5. Is 172.31.255.254 RFC 1918? What about 172.32.0.1?
+6. Why can an EC2 instance in a public subnet connect to a private Aurora instance without a NAT gateway?
+7. Divide 10.20.50.0/24 into four /26 networks.
+
+### Answer key (attempt first)
+
+1. 00010101 and 00010111. 2. Private 1, AZ B. 3. 255.255.255.192; 64 total, 59 AWS assignable. 4. Yes. 5. Yes; no. 6. Local VPC routing plus permitted security controls. 7. 10.20.50.0/26, 10.20.50.64/26, 10.20.50.128/26, 10.20.50.192/26.
+
+### Reading
+
+- [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918.html): sections 2–5, motivation, private address space, advantages/disadvantages and operational considerations.
+- [RFC 4632 — CIDR](https://www.rfc-editor.org/rfc/rfc4632.html): prefix notation and aggregation.
+- [AWS subnet sizing](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html): AWS-specific reserved addresses.
+- [AWS route tables](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html): subnet associations and routing.
+
+Deliverable: explain the three private ranges, show binary calculations, and reproduce the nine-subnet plan without copying the script. Chewbacca expects you to understand the network before automating it.
+# Subnet Mask — Explained
+
+**Source:** PowerCert Animated Videos — *Subnet Mask - Explained* (September 30, 2021)
+
+## 1. IPv4 Addresses (00:10)
+
+- An IP address identifies a device on a network.
+- An IPv4 address contains 32 bits, divided into four 8-bit octets.
+- Each octet ranges from 0 to 255.
+- The network ID identifies the network; the host ID identifies a device within that network.
+
+## 2. Subnet Masks (01:11)
+
+A subnet mask determines which bits of an IP address belong to the network and which belong to the host.
+
+- Binary `1` = network bit.
+- Binary `0` = host bit.
+
+| Subnet mask | Network bits | Host bits |
+|---|---:|---:|
+| 255.0.0.0 | 8 | 24 |
+| 255.255.0.0 | 16 | 16 |
+| 255.255.255.0 | 24 | 8 |
+| 255.255.224.0 | 19 | 13 |
+
+## 3. Binary Conversion (01:31)
+
+Each octet contains eight bit positions.
+
+| Bit weight | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 192 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 168 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 255 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 224 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+
+Add the weights of the positions containing a `1`.
+
+- 192 = 128 + 64
+- 168 = 128 + 32 + 8
+- 224 = 128 + 64 + 32
+
+### Example
+
+```text
+IP address:   192.168.1.0
+Subnet mask:  255.255.255.0
+
+IP binary:    11000000.10101000.00000001.00000000
+Mask binary:  11111111.11111111.11111111.00000000
+              |------ Network --------|-- Host -|
+```
+
+## 4. Network and Host Portions (07:26)
+
+Dividing an IP address into network and host portions allows large networks to be broken into smaller, more manageable networks.
+
+## 5. Purpose of Subnetting (07:50)
+
+Subnetting divides a large network into smaller subnetworks.
+
+Benefits discussed in the video:
+
+- Reduces broadcast traffic.
+- Improves network manageability.
+- Makes troubleshooting easier.
+- Separates departmental broadcast traffic.
+
+Routers normally keep local broadcasts within their originating network. Traffic destined for another subnet is forwarded through the default gateway.
+
+## 6. Subnetting Example (11:01)
+
+A business has 12 computers across three departments and wants separate networks for each department.
+
+Subnetting borrows host bits by changing them from `0` to `1` in the subnet mask.
+
+Starting with a `/24` network:
+
+| Bits borrowed | CIDR | Subnet mask | Subnets | Usable hosts per subnet |
+|---:|---|---|---:|---:|
+| 0 | /24 | 255.255.255.0 | 1 | 254 |
+| 1 | /25 | 255.255.255.128 | 2 | 126 |
+| 2 | /26 | 255.255.255.192 | 4 | 62 |
+| 3 | /27 | 255.255.255.224 | 8 | 30 |
+| 4 | /28 | 255.255.255.240 | 16 | 14 |
+| 5 | /29 | 255.255.255.248 | 32 | 6 |
+| 6 | /30 | 255.255.255.252 | 64 | 2 |
+
+### Calculation rules illustrated by the example
+
+- Number of subnets = 2^borrowed bits.
+- Total addresses per subnet = 2^remaining host bits.
+- Usable hosts in these conventional subnets = total addresses − 2.
+- The two reserved addresses are the network address and broadcast address.
+
+Each borrowed bit doubles the number of subnets and halves the total addresses per subnet.
+
+**Business solution:** Borrow two bits to create four subnets, using three for the departments. The new subnet mask is `255.255.255.192` (`/26`), with 62 usable host addresses per subnet.
+
+## 7. Subnet Mask Classes (15:03)
+
+The video introduces traditional classful addressing and the default masks for Classes A, B and C.
+
+| Class | Default mask | CIDR | Approximate usable hosts |
+|---|---|---|---:|
+| A | 255.0.0.0 | /8 | 16 million |
+| B | 255.255.0.0 | /16 | 65,000 |
+| C | 255.255.255.0 | /24 | 254 |
+
+## 8. CIDR Notation (16:37)
+
+CIDR stands for **Classless Inter-Domain Routing**. Slash notation represents the number of leading `1` bits in a subnet mask.
+
+| CIDR | Subnet mask | Network bits | Host bits |
+|---|---|---:|---:|
+| /8 | 255.0.0.0 | 8 | 24 |
+| /16 | 255.255.0.0 | 16 | 16 |
+| /24 | 255.255.255.0 | 24 | 8 |
+| /25 | 255.255.255.128 | 25 | 7 |
+| /26 | 255.255.255.192 | 26 | 6 |
+
+## Key Takeaways
+
+- IPv4 addresses contain 32 bits and four octets.
+- Memorize the eight bit weights: `128, 64, 32, 16, 8, 4, 2, 1`.
+- Subnet masks distinguish network bits from host bits.
+- Borrowing host bits creates more subnets but reduces their capacity.
+- Routers forward traffic between networks.
+- CIDR notation specifies the number of network prefix bits.
+
+---
+
+*Study notes based on the supplied video transcript. Tables and calculation rules organize or derive values from the lesson. The video is an introduction to subnet masks, not a complete subnetting course.*
+
 
 
 ## 4. Network Architecture — Cassiem Davids
@@ -1045,4 +1270,4 @@ Bit weights: 128 64 32 16 8 4 2 1
 Subnet mask octet values: `0, 128, 192, 224, 240, 248, 252, 254, 255`.
 
 The goal is to practice converting decimal numbers from 0 to 255 into binary. Play more than once and capture the game score with the computer clock and date visible in the same screenshot.
- Need to complete
+ Need to complete.

@@ -1,9 +1,9 @@
-# this  makes  vpc.id which is aws_vpc.app1.id
-resource "aws_vpc" "chewbacca-vpc" {
-  cidr_block = "10.89.0.0/16"
+# this  makes  vpc.id which is aws_vpc.kazapes-balerica-vpc.id
+resource "aws_vpc" "kazapes-balerica-vpc" {
+  cidr_block = "10.175.0.0/16"
 
   tags = {
-    Name = "chewbacca-vpc"
+    Name = "kazapes-balerica-vpc"
     Service = "application1"
     Owner = "Chewbacca"
     Planet = "Mustafar"
