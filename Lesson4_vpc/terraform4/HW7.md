@@ -1,3 +1,5 @@
+# 2.4 Watch If I would start DevOps from 0: How would I start and what would I learn
+
 # DevOps Roadmap — Starting From Zero
 
 **Source:** TechWorld with Nana — *If I would start DevOps from 0 - How would I start and what would I learn* (January 20, 2026).
