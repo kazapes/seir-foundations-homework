@@ -1,0 +1,3 @@
+
+# Ignore saved Terraform execution plans
+/terraform8/*tfplan*

@@ -1,0 +1,100 @@
+## BAM
+
+### BAM 7.1 — Python Network Validation
+
+**Student:** Cassiem M. Davids
+**Date:** December 19, 2026
+**Time Zone:** America/New_York
+**Region:** us-east-1
+**VPC:** kazapes-balerica-vpc
+**VPC CIDR:** 10.175.0.0/16
+**Python Version:** 3.15.3
+**Script:** check_my_vpc.py
+**Status:** Completed
+
+### Objective
+
+The objective of this exercise was to validate my existing
+Balerica network architecture using Python before provisioning
+additional AWS resources.
+
+I reused my Week 7 network architecture instead of designing
+another VPC.
+
+### Manual Subnet Calculations
+
+| Calculation | Public Subnet A | Private Subnet 1A |
+|---|---|---|
+| CIDR | 10.175.1.0/24 | 10.175.11.0/24 |
+| Subnet mask | 255.255.255.0 | 255.255.255.0 |
+| Host bits | 32 - 24 = 8 | 32 - 24 = 8 |
+| Total addresses | 2^8 = 256 | 2^8 = 256 |
+| AWS reserved addresses | 5 | 5 |
+| AWS usable addresses | 256 - 5 = 251 | 256 - 5 = 251 |
+| First usable IP | 10.175.1.4 | 10.175.11.4 |
+| Last usable IP | 10.175.1.254 | 10.175.11.254 |
+
+The Python validation results agreed with the subnet
+calculations reviewed before running the script.
+
+### Validation Results
+
+| Component | Result |
+|---|---|
+| Public subnets | 3 |
+| Private subnets | 6 |
+| Total planned subnets | 9 |
+| Total subnet addresses | 2,304 |
+| AWS reserved addresses | 45 |
+| Total AWS usable addresses | 2,259 |
+| Overlapping subnets after correction | 0 |
+| Final validation | PLAN OK |
+
+### Intentional Overlap Test
+
+I intentionally changed private2-c from 10.175.23.0/24
+to 10.175.22.0/24 to test whether Python could detect
+overlapping subnets.
+
+The script returned the following error:
+
+    PLAN FAILED:
+     - private2-b 10.175.22.0/24 OVERLAPS private2-c 10.175.22.0/24
+
+This error confirmed that the script successfully detected
+the duplicate subnet address range.
+
+### Resolution
+
+I restored private2-c to its correct CIDR of 10.175.23.0/24
+and ran the Python validation script again.
+
+The final result was PLAN OK.
+
+### What I Learned
+
+I learned how Python can validate network addressing before
+infrastructure is deployed. I understand that two subnets
+cannot have overlapping CIDR ranges within the same VPC.
+Each /24 subnet contains 256 IP addresses, but AWS reserves
+five, leaving 251 usable addresses.
+
+Using Python to validate network designs can reduce
+configuration errors before deployment. This exercise
+also demonstrated how network validation can support
+Terraform and infrastructure automation.
+
+### Infrastructure Preservation
+
+This exercise was performed locally using Git Bash and Python.
+
+No AWS resources were created, modified or destroyed.
+My existing Balerica Terraform infrastructure and S3
+remote state were preserved.
+
+The nine subnets represent the complete network design.
+Six subnets are currently deployed in my Terraform environment.
+
+### Evidence
+
+![BAM 7.1 - Python Network Validation](screenshots/BAM_7.1.jpg)
