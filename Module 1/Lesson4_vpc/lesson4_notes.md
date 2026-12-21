@@ -98,3 +98,80 @@ Six subnets are currently deployed in my Terraform environment.
 ### Evidence
 
 ![BAM 7.1 - Python Network Validation](screenshots/BAM_7.1.jpg)
+
+
+## BAM 7.2 — Jira Network Infrastructure Backlog
+
+### Project Information
+
+- Student: Cassiem Davids
+- Jira Space: SEIR-Net_CassiemDavids
+- Project Key: SNC
+- Template: Scrum
+- Estimation: Story Points
+- AWS Region: us-east-1
+- VPC: kazapes-balerica-vpc
+- VPC CIDR: 10.175.0.0/16
+
+### Jira Work Items
+
+| Key | Type | Summary | Story Points |
+|---|---|---|---:|
+| SNC-1 | Epic | Build Balerica Network | N/A |
+| SNC-2 | Story | Public subnet infrastructure | 3 |
+| SNC-3 | Story | Private application subnet infrastructure | 3 |
+| SNC-4 | Story | Isolated database subnet infrastructure | 3 |
+| SNC-6 | Task | [Shared] Create Balerica VPC | 2 |
+| SNC-7 | Task | [Shared] Create and attach Internet Gateway | 2 |
+| SNC-8 | Task | [Public] Configure public route table | 2 |
+| SNC-9 | Task | [Private2] Configure database route table | 2 |
+| SNC-10 | Task | [Public] Create subnet A — 10.175.1.0/24 | 1 |
+| SNC-11 | Task | [Public] Create subnet B — 10.175.2.0/24 | 1 |
+| SNC-12 | Task | [Public] Create subnet C — 10.175.3.0/24 | 1 |
+| SNC-13 | Task | [Private1] Create subnet A — 10.175.11.0/24 | 1 |
+| SNC-14 | Task | [Private1] Create subnet B — 10.175.12.0/24 | 1 |
+| SNC-15 | Task | [Private1] Create subnet C — 10.175.13.0/24 | 1 |
+| SNC-16 | Task | [Private2] Create subnet A — 10.175.21.0/24 | 1 |
+| SNC-17 | Task | [Private2] Create subnet B — 10.175.22.0/24 | 1 |
+| SNC-18 | Task | [Private2] Create subnet C — 10.175.23.0/24 | 1 |
+| SNC-19 | Task | [Private1] Configure application route table | 2 |
+| | | Total Story Points | 28 |
+
+### Backlog Summary
+
+- 1 Epic
+- 3 User Stories
+- 14 Infrastructure Tasks
+- 17 Backlog Items
+- 28 Total Story Points
+- All Stories and Tasks linked to Epic SNC-1.
+- All work items assigned to Cassiem Davids.
+- Sprint not started.
+
+### Lessons Learned
+
+I learned how to organize AWS network infrastructure
+requirements using Jira. I divided the network into
+public, private application, and private database tiers.
+
+I learned how Epics, Stories, Tasks, and story points
+help engineers organize infrastructure projects,
+estimate effort, and track dependencies.
+
+The Jira backlog represents the planned network
+architecture. Deployment and infrastructure validation
+are separate activities.
+
+### Screenshot Evidence
+
+#### BAM 7.2a — Jira Backlog
+
+![Jira Backlog](screenshots/BAM_7.2a.jpg)
+
+#### BAM 7.2b — Subnet Task Details
+
+![Subnet Task Details](screenshots/BAM_7.2b.jpg)
+
+### Completion Status
+
+BAM 7.2 — Jira backlog planning completed.
