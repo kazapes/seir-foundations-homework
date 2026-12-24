@@ -177,6 +177,85 @@ are separate activities.
 BAM 7.2 — Jira backlog planning completed.
 
 
+## BAM 7.6 — Plan as Code: Jira Automation
+
+### Project Information
+
+- Jira Space: SEIR-NetCode_CassiemDavids
+- Project Key: SNCODE
+- VPC CIDR: 10.175.0.0/16
+- AWS Region: us-east-1
+- Epic: SNCODE-1
+- Tasks: SNCODE-2 through SNCODE-15
+- Execution date: December 23, 2026
+- Total work items created: 15
+
+### Execution Results
+
+| Test | Result |
+|---|---|
+| Python network validation | PLAN OK |
+| Dry run | PASS |
+| Jira API authentication | PASS |
+| Epic creation | 1 |
+| Task creation | 14 |
+| JSON import record | Created |
+
+### Question 1: Which subnet task is more accurate,
+the manual task or the automated task, and why?
+
+The automated task SNCODE-7 generates subnet
+information directly from my validated Python
+network plan. This reduces manual transcription
+errors and provides consistent CIDR, subnet mask,
+address counts and usable IP ranges.
+
+However, my manual task SNC-10 provides more
+complete implementation details because it includes
+the specific Availability Zone, route table name
+and story point estimate.
+
+The automated approach is more repeatable, while
+the manual task is currently more complete.
+
+### Question 2: Where would I add Availability Zones
+to the Python automation script?
+
+I would modify the build_items() function.
+I would map each subnet's A, B or C identifier to
+its corresponding Availability Zone and include
+that value in the generated subnet description.
+
+### Question 3: Why does the script save the JSON
+file after every ticket instead of at the end?
+
+Saving after every ticket records the progress of
+the automation. If the script fails halfway through,
+the JSON file identifies which tickets were already
+created successfully.
+
+This helps prevent duplicate imports and supports
+recovery after a partial failure.
+
+### Security
+
+Jira credentials are stored in a local .env file
+excluded from Git staging. No API token is included
+in the Python source code or homework evidence.
+
+### Screenshot Evidence
+
+![BAM 7.6 Jira Automation](screenshots/BAM_7.6.jpg)
+
+### Completion
+
+Successfully created one Epic and fourteen Tasks
+using Python and the Jira REST API.
+
+No AWS infrastructure was deployed.
+
+
+
 ## BAM 7.7 — Runbook Preparation
 
 ### Environment
